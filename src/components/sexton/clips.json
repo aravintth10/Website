@@ -1,0 +1,95 @@
+{
+ "fps": 30,
+ "clips": {
+  "Idle": {
+   "frames": 120,
+   "seconds": 4.0,
+   "loop": true,
+   "pose": "stand",
+   "speed_mps": 0
+  },
+  "IdleTwitch": {
+   "frames": 120,
+   "seconds": 4.0,
+   "loop": true,
+   "pose": "stand",
+   "speed_mps": 0
+  },
+  "Walk": {
+   "frames": 20,
+   "seconds": 0.667,
+   "loop": true,
+   "pose": "stand",
+   "speed_mps": 0.06
+  },
+  "Crawl": {
+   "frames": 36,
+   "seconds": 1.2,
+   "loop": true,
+   "pose": "stand",
+   "speed_mps": 0.0417
+  },
+  "TurnLeft": {
+   "frames": 24,
+   "seconds": 0.8,
+   "loop": true,
+   "pose": "stand",
+   "turn_dps": 37.5
+  },
+  "TurnRight": {
+   "frames": 24,
+   "seconds": 0.8,
+   "loop": true,
+   "pose": "stand",
+   "turn_dps": -37.5
+  },
+  "Look": {
+   "frames": 150,
+   "seconds": 5.0,
+   "loop": false,
+   "pose": "stand"
+  },
+  "React": {
+   "frames": 70,
+   "seconds": 2.333,
+   "loop": false,
+   "pose": "stand"
+  },
+  "Reach": {
+   "frames": 130,
+   "seconds": 4.333,
+   "loop": false,
+   "pose": "stand"
+  },
+  "Grip": {
+   "frames": 110,
+   "seconds": 3.667,
+   "loop": false,
+   "pose": "stand"
+  },
+  "Stop": {
+   "frames": 50,
+   "seconds": 1.667,
+   "loop": false,
+   "pose": "stand->rest"
+  },
+  "Rise": {
+   "frames": 50,
+   "seconds": 1.667,
+   "loop": false,
+   "pose": "rest->stand"
+  },
+  "Rest": {
+   "frames": 150,
+   "seconds": 5.0,
+   "loop": true,
+   "pose": "rest"
+  },
+  "CurlExtend": {
+   "frames": 120,
+   "seconds": 4.0,
+   "loop": true,
+   "pose": "rest"
+  }
+ }
+}
