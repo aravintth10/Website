@@ -193,7 +193,12 @@ section{position:relative;padding:96px var(--pad)}
 
 /* moments: bento gallery. Sizes are in cqw (1% of .mo-wrap) so the whole board scales as one */
 .moments{--m-bg:#fff6ec;--m-pink:#ffa3c9;--m-dark:#3a0a0a;--m-cream:#ffe8c6;--m-amber:#ffb72b;--m-blue:#2e8bff;--m-lime:#c6dc21;--m-orange:#ff5a1f;
-  background:var(--m-bg);color:var(--m-dark);padding:48px 16px}
+  background:radial-gradient(ellipse 80% 45% at 50% 100%,rgba(255,183,43,.30),transparent 70%),radial-gradient(ellipse 60% 30% at 50% 0,rgba(255,163,201,.20),transparent 70%),linear-gradient(180deg,var(--m-bg),#ffe9cf);
+  color:var(--m-dark);padding:48px 16px 56px;position:relative;isolation:isolate}
+/* kopuram backdrop: temple-tower skyline, kolam border and a ghosted gopuram, all behind the tiles */
+.moments::before,.moments::after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.moments::before{inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 56'%3E%3Cpath fill-rule='evenodd' fill='%233a0a0a' fill-opacity='.16' d='M45 1.2a1.8 1.8 0 1 1 0 3.6a1.8 1.8 0 1 1 0-3.6Z M39 12Q45 4.5 51 12Z M37 13H53L55 18.5H35Z M34 20H56L59 26.5H31Z M30 28H60L63 35.5H27Z M26 37H64L68 45.5H22Z M21 47H69L72 56H18Z M41 56V50Q45 45 49 50V56Z M0 53.5H18V56H0Z M72 53.5H90V56H72Z'/%3E%3C/svg%3E") repeat-x 50% 100%/auto 56px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath fill='%233a0a0a' fill-opacity='.16' d='M12 1L17 6L12 11L7 6Z'/%3E%3Ccircle cx='0' cy='6' r='1.2' fill='%233a0a0a' fill-opacity='.16'/%3E%3Ccircle cx='24' cy='6' r='1.2' fill='%233a0a0a' fill-opacity='.16'/%3E%3C/svg%3E") repeat-x 50% 14px/auto 12px}
+.moments::after{left:50%;bottom:0;height:92%;aspect-ratio:90/56;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 56'%3E%3Cpath fill-rule='evenodd' fill='%233a0a0a' fill-opacity='.07' d='M45 1.2a1.8 1.8 0 1 1 0 3.6a1.8 1.8 0 1 1 0-3.6Z M39 12Q45 4.5 51 12Z M37 13H53L55 18.5H35Z M34 20H56L59 26.5H31Z M30 28H60L63 35.5H27Z M26 37H64L68 45.5H22Z M21 47H69L72 56H18Z M41 56V50Q45 45 49 50V56Z M0 53.5H18V56H0Z M72 53.5H90V56H72Z'/%3E%3C/svg%3E") no-repeat 50% 100%/contain;opacity:.9}
 .mo-wrap{container-type:inline-size;max-width:560px;margin:0 auto}
 .mo-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:53cqw 95cqw 59cqw;grid-auto-rows:53cqw;gap:2.8cqw}
 .mo-tile{position:relative;min-width:0;border-radius:6.7cqw;padding:4.5cqw;overflow:hidden;display:flex;flex-direction:column}
@@ -243,7 +248,7 @@ section{position:relative;padding:96px var(--pad)}
 @media(hover:hover){.mo-shot:hover img{transform:scale(1.06)}.mo-open:hover{transform:translateY(-2px)}}
 
 @media(min-width:900px){
-  .moments{--r:1.4cqw;padding:64px 48px}
+  .moments{--r:1.4cqw;padding:64px 48px 72px}
   .mo-wrap{max-width:1400px}
   .mo-grid{grid-template-columns:repeat(4,1fr);grid-template-rows:none;grid-auto-rows:16.9cqw;gap:1.18cqw;
     grid-template-areas:"title title faces faces" "shelf leader faces faces" "shelf little cat cat" "ace ace plant plant" "help help album album"}
