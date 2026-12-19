@@ -93,7 +93,7 @@ export default function Work({ onBack }: { onBack: () => void }) {
         const cards = gsap.utils.toArray<HTMLElement>('.wc-stick', stack)
         cards.forEach((c, i) => {
           if (i === cards.length - 1) return
-          gsap.to(c, { scale: 0.93, opacity: 0.55, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top 85%', end: 'top 25%', scrub: true } })
+          gsap.fromTo(c, { scale: 1, filter: 'brightness(1)' }, { scale: 0.93, filter: 'brightness(0.78)', ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top 85%', end: 'top 25%', scrub: true } })
         })
       })
     }, root)

@@ -284,6 +284,7 @@ section{position:relative;padding:96px var(--pad)}
   .mo-cat{grid-area:cat}
   .mo-album{grid-area:album}
   .mo-album h3{font-size:4.4cqw}
+  .mo-help .mo-side-text h3{font-size:2.15cqw}
   .mo-ms{grid-area:ms}
   .mo-aws{grid-area:aws}
   .mo-ncc{grid-area:ncc;background:var(--m-amber)}
@@ -560,3 +561,8 @@ section{position:relative;padding:96px var(--pad)}
 .mo-faces .mo-pair{margin-top:0}
 .mo-tile h3,.mo-label,.album-card strong{white-space:pre-line}
 .w-hint{font-size:11px;margin-top:2px;text-align:center}
+
+/* work: headings, stacks and certificates share the hero's 1200px column */
+.w-sec{max-width:1200px;margin:0 auto;padding:34px 0 0}
+.wstack{margin:0}
+.w-certs{margin:0}
