@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { Group } from 'three'
@@ -10,12 +10,15 @@ const HandScene = lazy(() => import('./HandScene'))
 
 // The hand pops up beside the last word of About, jumps to the right edge of the
 // screen, jumps onto the dock, then lives there on every page, looping emotes.
+// Drag it anywhere and it stays put, emoting from there.
 
 const LEFT  = Math.PI / 2
 const FRONT = Math.PI - 0.45
 const RIGHT = Math.PI * 1.5   // not -90deg, so left <-> right always turns through the front
 
 const FOOT = 8                // px of empty canvas under the fingertips
+const SAY_SECS = 4            // how long each message stays up
+const GAP_SECS = 10           // silence after one disappears, before the next
 const EDGE = 12               // px kept clear at the screen edges
 
 // soft skills, each backed by something on this site
@@ -54,7 +57,8 @@ const TOP_SECRET = 'his overall vibe: quiet confidence. unreasonable ambitions. 
 const LINES = THOUGHTS.flatMap((t, i) => (i % 2 === 0 && SKILLS[i / 2] ? [SKILLS[i / 2], t] : [t]))
 
 // `rest` clips lie down, so the hand has to get up again before it can walk
-const EMOTES = [
+type Emote = { clip: string; secs: number; rest?: boolean }
+const EMOTES: Emote[] = [
   { clip: 'React', secs: 2.6 },
   { clip: 'Look', secs: 5 },
   { clip: 'Reach', secs: 4.4 },
@@ -66,6 +70,20 @@ const EMOTES = [
 
 type Say = { text: string; live: boolean } | null
 
+// Keep a bubble on screen: slide it sideways at the edges, and put it under the hand
+// when there is no room above. Sets `left` itself rather than CSS translate, which
+// gsap folds into its own transform and freezes.
+function fit(el: HTMLElement | null) {
+  if (!el) return
+  const r = el.parentElement!.getBoundingClientRect()
+  const mid = r.left + r.width / 2, half = el.offsetWidth / 2 + EDGE
+  const vw = document.documentElement.clientWidth
+  const shift = gsap.utils.clamp(half, Math.max(half, vw - half), mid) - mid
+  el.style.setProperty('--shift', `${shift}px`)
+  el.style.left = `${r.width / 2 + shift - el.offsetWidth / 2}px`
+  el.classList.toggle('below', r.top < el.offsetHeight + 30)
+}
+
 // ─── Thought cloud ────────────────────────────────────────────────────────────
 function ThoughtCloud({ say }: { say: Say }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -76,14 +94,7 @@ function ThoughtCloud({ say }: { say: Say }) {
     const el = ref.current
     if (!el) return
     if (!say) { gsap.to(el, { scale: 0.4, opacity: 0, duration: 0.18, ease: 'power2.in', overwrite: true }); return }
-    // slide the bubble sideways so it never leaves the screen; the dots stay over the hand
-    const r = el.parentElement!.getBoundingClientRect()
-    const mid = r.left + r.width / 2, half = el.offsetWidth / 2 + EDGE
-    const vw = document.documentElement.clientWidth
-    const shift = gsap.utils.clamp(half, Math.max(half, vw - half), mid) - mid
-    el.style.setProperty('--shift', `${shift}px`)
-    // `left`, not CSS translate: gsap folds translate into its own transform and freezes it
-    el.style.left = `${r.width / 2 + shift - el.offsetWidth / 2}px`
+    fit(el)
     gsap.fromTo(el, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'back.out(2)', overwrite: true })
   }, [say])
 
@@ -135,11 +146,15 @@ export default function HandBuddy({ page }: { page: string }) {
   const [say, setSay]       = useState<Say>(null)
   const [teaser, setTeaser] = useState(false)
   const [secret, setSecret] = useState(false)
-  const stage  = useRef<'wait' | 'intro' | 'dock'>('wait')
+  const stage  = useRef<'wait' | 'intro' | 'dock' | 'placed'>('wait')   // placed: where the visitor dropped it
   const run    = useRef(0)                      // bumping it abandons the running sequence
   const clock  = useRef({ t: 0 })
   const line   = useRef(0)
+  const lastEmote = useRef<Emote>(EMOTES[0])
+  const quietUntil = useRef(0)
   const secrets = useRef(0)                     // times the teaser has been shown
+  const drag   = useRef<{ id: number; px: number; py: number; dx: number; dy: number; moved: boolean } | null>(null)
+  const dragged = useRef(false)                 // swallow the click that follows a drag
   const onReady = useCallback(() => setReady(true), [])
   const [off]  = useState(reduceMotion)
 
@@ -160,6 +175,25 @@ export default function HandBuddy({ page }: { page: string }) {
   const speak = (live = false) => {
     setTeaser(false)
     setSay({ text: LINES[line.current++ % LINES.length], live })
+  }
+
+  const hush = () => {
+    setSay(null); setTeaser(false)
+    quietUntil.current = performance.now() + GAP_SECS * 1000
+  }
+  const quietLeft = () => Math.max(0, (quietUntil.current - performance.now()) / 1000)
+
+  // emote on the spot for this many seconds, ending on its feet
+  const perform = async (secs: number, first?: Emote) => {
+    for (let left = secs, next = first; left > 0; next = undefined) {
+      const emote: Emote = next ?? gsap.utils.random(EMOTES.filter(e => e !== lastEmote.current && (!e.rest || left >= 5)))
+      const t = left - emote.secs < 2.5 ? left : emote.secs       // too little left for another
+      lastEmote.current = emote
+      hand.current?.play(emote.clip)
+      await wait(emote.rest ? t - 1.9 : t)
+      if (emote.rest) { hand.current?.play('Idle'); await wait(1.9) }   // time to get up
+      left -= t
+    }
   }
 
   const jump = async (x: number, y: number) => {
@@ -205,45 +239,50 @@ export default function HandBuddy({ page }: { page: string }) {
     return { min: mid - width / 2, max: mid + width / 2 - el.offsetWidth, y: FOOT - top }
   }
 
-  // ── Forever: stand on the dock (or the screen edge on pages without one) ────
+  const keepOnScreen = (x: number, y: number) => {
+    const el = box.current!
+    return {
+      x: gsap.utils.clamp(0, document.documentElement.clientWidth - el.offsetWidth, x),
+      y: gsap.utils.clamp(el.offsetHeight - window.innerHeight, 0, y),
+    }
+  }
+
+  // ── Forever: roam the dock (or the screen edge on pages without one), or, once
+  //    the visitor has dropped it somewhere, stay exactly there ────────────────
   const live = async (greet = false) => {
     stop()
-    stage.current = 'dock'
-    setSay(null); setTeaser(false)
+    const placed = stage.current === 'placed'
+    if (!placed) stage.current = 'dock'
+    hush()
     pin()
     gsap.set(box.current, { autoAlpha: 1, scale: 1 })
-    let f = floor()
+    const f = floor()
     const at = pos()
-    if (Math.abs(at.y - f.y) > 2 || at.x < f.min - 2 || at.x > f.max + 2) {
+    if (placed) gsap.set(box.current, keepOnScreen(at.x, at.y))
+    else if (Math.abs(at.y - f.y) > 2 || at.x < f.min - 2 || at.x > f.max + 2) {
       await jump(gsap.utils.clamp(f.min, f.max, at.x), f.y)
     }
     if (greet) {
-      hand.current?.play('React')
       speak(true)
       await face(FRONT)
-      await wait(3.4)
-      setSay(null)
+      await perform(SAY_SECS, EMOTES[0])
+      hush()
     }
-    let last = EMOTES[0]
     for (;;) {
-      // talk and emote on the spot
-      last = gsap.utils.random(EMOTES.filter(e => e !== last))
-      const tease = line.current >= LINES.length * (secrets.current + 1)
-      if (tease) await walkTo((f.min + f.max) / 2)   // the teaser is wide, keep it on screen
+      // the quiet gap: wander off, then emote until it is over
+      if (!placed) {
+        const f = floor(), x = gsap.utils.random(f.min, f.max)
+        if (Math.random() < 0.3) await jump(x, f.y)
+        else await walkTo(x)
+      }
       await face(FRONT)
-      hand.current?.play(last.clip)
+      await perform(quietLeft())
+      // then say something
+      const tease = line.current >= LINES.length * (secrets.current + 1)
       if (tease) { secrets.current++; setTeaser(true) }
       else speak()
-      await wait(Math.max(last.secs, 3.6))
-      setSay(null)
-      if (last.rest) { hand.current?.play('Idle'); await wait(1.9) }
-      // then move somewhere else
-      f = floor()
-      const x = gsap.utils.random(f.min, f.max)
-      if (Math.random() < 0.3) await jump(x, f.y)
-      else await walkTo(x)
-      await wait(gsap.utils.random(0.8, 2))
-      setTeaser(false)
+      await perform(tease ? 10 : SAY_SECS)   // the teaser needs time to be clicked
+      hush()
     }
   }
 
@@ -258,11 +297,9 @@ export default function HandBuddy({ page }: { page: string }) {
     turn.current!.rotation.y = FRONT
 
     const greet = async () => {
-      hand.current?.play('React')
       speak()
-      await wait(3.2)
-      setSay(null)
-      await wait(0.3)
+      await perform(SAY_SECS, EMOTES[0])
+      hush()
     }
 
     if (w && w.bottom > 0 && w.top < vh) {
@@ -280,6 +317,7 @@ export default function HandBuddy({ page }: { page: string }) {
     }
 
     await jump(vw - bw - EDGE, bh / 2 - window.innerHeight / 2)
+    await perform(quietLeft())
     await greet()
     live()
   }
@@ -307,6 +345,7 @@ export default function HandBuddy({ page }: { page: string }) {
   useEffect(() => {
     let vw = window.innerWidth
     const onResize = () => {
+      if (stage.current === 'placed') gsap.set(box.current, keepOnScreen(pos().x, pos().y))
       if (window.innerWidth === vw) return             // only a mobile browser bar
       vw = window.innerWidth
       if (stage.current !== 'wait') live()
@@ -317,8 +356,41 @@ export default function HandBuddy({ page }: { page: string }) {
 
   if (off) return null
 
+  // ── Drag and drop ───────────────────────────────────────────────────────────
+  const onDown = (e: PointerEvent<HTMLButtonElement>) => {
+    dragged.current = false
+    if (!e.isPrimary || e.button !== 0 || stage.current === 'wait') return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    const r = box.current!.getBoundingClientRect()     // dx, dy: where on the hand it was grabbed
+    drag.current = { id: e.pointerId, px: e.clientX, py: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false }
+  }
+  const onMove = (e: PointerEvent) => {
+    const d = drag.current
+    if (!d || e.pointerId !== d.id) return
+    if (!d.moved) {
+      if (Math.hypot(e.clientX - d.px, e.clientY - d.py) < 6) return   // still a tap
+      stop()
+      stage.current = 'placed'
+      setSay(null); setTeaser(false)
+      pin()
+      gsap.set(box.current, { scale: 1.12 })
+      turn.current!.rotation.y = FRONT
+      hand.current?.play('IdleTwitch')
+      d.moved = dragged.current = true
+    }
+    const top = e.clientY - d.dy
+    gsap.set(box.current, keepOnScreen(e.clientX - d.dx, top + box.current!.offsetHeight - window.innerHeight))
+  }
+  const onUp = (e: PointerEvent) => {
+    const d = drag.current
+    if (!d || e.pointerId !== d.id) return
+    drag.current = null
+    if (d.moved) live(true)
+  }
+
   const poke = () => {
-    if (stage.current === 'dock') live(true)
+    if (dragged.current) { dragged.current = false; return }
+    if (stage.current === 'dock' || stage.current === 'placed') live(true)
     else { hand.current?.play('React'); speak(true) }
   }
 
@@ -326,8 +398,9 @@ export default function HandBuddy({ page }: { page: string }) {
     <>
       <div className="hand-buddy" ref={box}>
         <ThoughtCloud say={say} />
-        {teaser && <button type="button" className="secret-teaser" onClick={() => { setTeaser(false); setSecret(true) }}>🔒 i definitely know about him</button>}
-        <button type="button" className="hand-body" aria-label="Say hello to the hand" onClick={poke}>
+        {teaser && <button type="button" className="secret-teaser" ref={fit} onClick={() => { setTeaser(false); setSecret(true) }}>🔒 i definitely know about him</button>}
+        <button type="button" className="hand-body" aria-label="Say hello to the hand, or drag it anywhere" onClick={poke}
+          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           {near && (
             <Safe>
               <Suspense fallback={null}>

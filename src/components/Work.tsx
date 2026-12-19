@@ -4,6 +4,7 @@ import { gsap } from 'gsap'
 import { WORK, WorkItem, PROFILE } from '../data'
 import { lenis } from '../lib'
 import { IconArrow, IconClose } from '../icons'
+import JobPhotos from './JobPhotos'
 
 const TABS = [['all', 'All'], ['experience', 'Experience'], ['project', 'Projects'], ['cert', 'Certificates'], ['moment', 'Moments']] as const
 const LABEL: Record<WorkItem['kind'], string> = { experience: 'Experience', project: 'Project', cert: 'Certificate', moment: 'Moment' }
@@ -61,6 +62,7 @@ function Sheet({ it, onClose }: { it: WorkItem; onClose: () => void }) {
             <p className="wc-sub">{it.sub}</p>
             {it.text && <p className="sheet-text">{it.text}</p>}
             {it.points && <ul>{it.points.map((p) => (<li key={p}>{p}</li>))}</ul>}
+            <JobPhotos photos={it.photos} note={it.note} />
             {it.tags && <div className="tags big">{it.tags.map((t) => (<span key={t}>{t}</span>))}</div>}
           </motion.div>
         )}

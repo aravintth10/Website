@@ -1,9 +1,32 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { EXPERIENCE } from '../data'
+import { EXPERIENCE, type Job } from '../data'
+import { IconClose } from '../icons'
+import Modal from './Modal'
+import JobPhotos from './JobPhotos'
+
+function Folder({ job, onClose }: { job: Job; onClose: () => void }) {
+  return (
+    <Modal className={`folder t-${job.tint}`} label={`${job.company}: what I did`} onClose={onClose}>
+      {close => (
+        <>
+          <span className="folder-tab mono">{job.when}</span>
+          <div className="folder-body" data-lenis-prevent>
+            <button type="button" className="sheet-x" onClick={close} aria-label="Close"><IconClose /></button>
+            <h3>{job.company}</h3>
+            <p className="xp-role">{job.role} · {job.place}</p>
+            <ul>{job.folder!.details.map(d => <li key={d}>{d}</li>)}</ul>
+            <JobPhotos photos={job.folder!.photos} note={job.folder!.note} />
+          </div>
+        </>
+      )}
+    </Modal>
+  )
+}
 
 export default function Experience() {
   const root = useRef<HTMLElement>(null)
+  const [open, setOpen] = useState<Job | null>(null)
   useEffect(() => {
     const ctx = gsap.context(() => {
       const cards = gsap.utils.toArray<HTMLElement>('.xp')
@@ -20,7 +43,7 @@ export default function Experience() {
       <h2 className="h2">Where I've<br />been <em>building</em></h2>
       <div className="xp-stack">
         {EXPERIENCE.map((x, i) => (
-          <article className={`xp t-${x.tint}`} key={x.company} style={{ top: `calc(var(--bar) + ${i * 14}px)` }}>
+          <article className={`xp t-${x.tint}${x.folder ? ' xp-folder' : ''}`} key={x.company} style={{ top: `calc(var(--bar) + ${i * 14}px)` }}>
             <div className="xp-head">
               {x.when === 'Now'
                 ? <span className="xp-now"><span className="xp-now-dot" />Currently here</span>
@@ -31,9 +54,11 @@ export default function Experience() {
             <h3>{x.company}</h3>
             <p className="xp-role">{x.role}</p>
             <ul>{x.points.map((p) => (<li key={p}>{p}</li>))}</ul>
+            {x.folder && <button type="button" className="xp-open" onClick={() => setOpen(x)} aria-label={`Open the ${x.company} folder`}>Open folder <span aria-hidden="true">→</span></button>}
           </article>
         ))}
       </div>
+      {open && <Folder job={open} onClose={() => setOpen(null)} />}
     </section>
   )
 }

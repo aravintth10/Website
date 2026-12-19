@@ -1,143 +1,124 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { MOMENTS } from '../data'
+import { reduceMotion } from '../lib'
+import Modal from './Modal'
 
-const FRAMES: { rot: number; size: 'tall' | 'wide' | 'sq'; label: 'tl' | 'br' | 'bl' | 'tr' }[] = [
-  { rot: -2.4, size: 'tall', label: 'bl' },
-  { rot:  1.8, size: 'sq',   label: 'tr' },
-  { rot: -1.1, size: 'wide', label: 'br' },
-  { rot:  2.6, size: 'tall', label: 'tl' },
-  { rot: -0.8, size: 'sq',   label: 'bl' },
-  { rot:  1.4, size: 'wide', label: 'tr' },
-  { rot: -2.1, size: 'tall', label: 'br' },
-  { rot:  0.9, size: 'sq',   label: 'tl' },
-  { rot: -1.7, size: 'wide', label: 'bl' },
-]
+const TOTAL = MOMENTS.length
 
+// positions in MOMENTS
+const [PORTRAIT, ACE, EXEC, LEADER, BOOKS, , CAT, TINKER1, TINKER2, PLANTING, HELPER] = MOMENTS.keys()
+
+// ─── Album: full screen viewer with previous / next ───────────────────────────
+function Album({ start, onClose }: { start: number; onClose: () => void }) {
+  const [i, setI] = useState(start)
+  const step = (d: number) => setI(n => (n + d + TOTAL) % TOTAL)
+  const m = MOMENTS[i]
+  return (
+    <Modal className="album" label="Photo album" onClose={onClose}
+      onKeyDown={e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1) }}>
+      {close => (
+        <figure className="album-card">
+          <img key={m.src} src={m.src} alt={m.cap} />
+          <figcaption aria-live="polite"><strong>{m.cap}</strong></figcaption>
+          <div className="album-nav">
+            <button type="button" onClick={() => step(-1)} aria-label="Previous photo">←</button>
+            <button type="button" onClick={() => step(1)} aria-label="Next photo">→</button>
+          </div>
+          <button type="button" className="album-x" onClick={close} aria-label="Close">✕</button>
+        </figure>
+      )}
+    </Modal>
+  )
+}
+
+// ─── Section ──────────────────────────────────────────────────────────────────
 export default function Moments() {
-  const root   = useRef<HTMLElement>(null)
-  const strip  = useRef<HTMLDivElement>(null)
-  const [open, setOpen]     = useState<null | typeof MOMENTS[0]>(null)
-  const [active, setActive] = useState(0)
+  const root = useRef<HTMLElement>(null)
+  const [open, setOpen] = useState<number | null>(null)
 
   useEffect(() => {
-    const section = root.current
-    const el      = strip.current
-    if (!section || !el) return
-
-    const items = el.querySelectorAll<HTMLElement>('.zine-frame')
-
-    // reset to natural position first so scrollWidth is accurate
-    gsap.set(items, { clearProps: 'all' })
-
-    // measure after a frame so layout is settled
-    const raf = requestAnimationFrame(() => {
-      const vw = window.innerWidth
-      const totalScroll = Math.max(0, el.scrollWidth - vw)
-
-      // drop-in starting state
-      gsap.set(items, {
-        y: -100, opacity: 0,
-        rotation: (i: number) => FRAMES[i % FRAMES.length].rot - 6,
-      })
-
-      const dropIn = gsap.to(items, {
-        y: 0, opacity: 1,
-        rotation: (i: number) => FRAMES[i % FRAMES.length].rot,
-        duration: 0.65,
-        ease: 'power3.out',
-        stagger: 0.08,
-        paused: true,
-      })
-
-      let entered = false
-
-      const pin = ScrollTrigger.create({
-        trigger: section,
-        start: 'top top',
-        end: () => `+=${totalScroll + vw * 0.3}`,
-        pin: true,
-        pinSpacing: true,
-        anticipatePin: 1,
-        onEnter: () => {
-          if (!entered) { entered = true; dropIn.play() }
-        },
-        onLeaveBack: () => {
-          entered = false
-          dropIn.reverse()
-          setActive(0)
-        },
-        onUpdate: (self) => {
-          const x = -self.progress * totalScroll
-          gsap.set(el, { x })
-          setActive(Math.min(
-            MOMENTS.length - 1,
-            Math.round(self.progress * (MOMENTS.length - 1))
-          ))
-        },
-      })
-
-      const onResize = () => {
-        pin.kill()
-        gsap.set(el, { x: 0 })
-        gsap.set(items, { clearProps: 'all' })
-      }
-      window.addEventListener('resize', onResize, { once: true })
-
-      return () => { pin.kill(); dropIn.kill() }
-    })
-
-    return () => cancelAnimationFrame(raf)
+    if (reduceMotion()) return
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>('.mo-tile').forEach(t => gsap.from(t, {
+        y: 50, scale: 0.94, opacity: 0, duration: 0.8, ease: 'back.out(1.4)',
+        scrollTrigger: { trigger: t, start: 'top 92%' },
+      }))
+    }, root)
+    return () => ctx.revert()
   }, [])
+
+  const shot = (i: number, cls = '') => (
+    <button type="button" className={`mo-shot ${cls}`} onClick={() => setOpen(i)} aria-label={`Open photo: ${MOMENTS[i].cap}`}>
+      <img src={MOMENTS[i].src} alt="" loading="lazy" draggable={false} />
+    </button>
+  )
+  const label = (i: number) => <span className="mo-label">{MOMENTS[i].cap}</span>
+  const face = (i: number, tag: string) => (
+    <div className="mo-face">
+      {shot(i, 'mo-arch')}
+      <h3>{MOMENTS[i].cap}</h3>
+      <span className="mo-pill">{tag}</span>
+    </div>
+  )
+  // text beside the photo on desktop, a label over it on phones
+  const side = (i: number, tag: string, cls: string) => (
+    <div className={`mo-tile mo-side ${cls}`}>
+      <div className="mo-wide mo-side-text"><p className="mo-mono">{tag}</p><h3>{MOMENTS[i].cap}</h3></div>
+      {shot(i)}
+      <span className="mo-narrow">{label(i)}</span>
+    </div>
+  )
 
   return (
     <section className="moments" id="moments" ref={root}>
-      <div className="zine-header">
-        <p className="eyebrow mono">( 05 ) Moments</p>
-        <div className="zine-title-row">
-          <h2 className="h2">Off the <em>clock</em></h2>
-          <span className="zine-counter mono">
-            {String(active + 1).padStart(2, '0')} / {String(MOMENTS.length).padStart(2, '0')}
-          </span>
+      <div className="mo-wrap">
+        <div className="mo-grid">
+          <div className="mo-tile mo-title">
+            <p className="mo-mono">( 05 ) Moments</p>
+            <h2>Off the clock</h2>
+            <p className="mo-mono mo-wide">Real life, not the résumé</p>
+          </div>
+
+          <div className="mo-tile mo-faces">
+            <p className="mo-mono">Faces & stage</p>
+            <div className="mo-pair">{face(PORTRAIT, 'Portrait')}{face(EXEC, 'Stage')}</div>
+          </div>
+
+          {side(ACE, 'Stage', 'mo-ace')}
+
+          <div className="mo-tile mo-shelf">
+            <p className="mo-mono">Shelf life</p>
+            {shot(BOOKS, 'mo-arch')}
+            <h3>{MOMENTS[BOOKS].cap}</h3>
+          </div>
+
+          <div className="mo-tile mo-leader">{shot(LEADER)}{label(LEADER)}</div>
+
+          <div className="mo-tile mo-little">
+            <div className="mo-kids">{shot(TINKER1)}{shot(TINKER2)}</div>
+            <h3>Little me</h3>
+            <p className="mo-mono mo-wide">{MOMENTS[TINKER1].cap} · {MOMENTS[TINKER2].cap}</p>
+            <p className="mo-mono mo-narrow">Early days</p>
+          </div>
+
+          {side(PLANTING, 'Giving back', 'mo-plant')}
+          {side(HELPER, 'Helping out', 'mo-help')}
+
+          <div className="mo-tile mo-cat">
+            <p className="mo-mono mo-wide">Caterpillar</p>
+            {shot(CAT)}
+            <h3>{MOMENTS[CAT].cap}</h3>
+          </div>
+
+          <div className="mo-tile mo-album">
+            <p className="mo-mono">All of it</p>
+            <h3>See the full album</h3>
+            <button type="button" className="mo-open" onClick={() => setOpen(0)}>Open it <span aria-hidden="true">→</span></button>
+          </div>
         </div>
       </div>
-
-      <div className="zine-viewport">
-        <div className="zine-strip" ref={strip}>
-          {MOMENTS.map((m, i) => {
-            const f = FRAMES[i % FRAMES.length]
-            return (
-              <button
-                key={m.src}
-                className={`zine-frame zine-${f.size}`}
-                style={{ '--rot': `${f.rot}deg` } as React.CSSProperties}
-                onClick={() => setOpen(m)}
-                aria-label={m.cap}
-              >
-                <span className="zine-grain" aria-hidden="true" />
-                <span className="zine-fold"  aria-hidden="true" />
-                <img src={m.src} alt={m.cap} loading="lazy" draggable={false} />
-                <span className={`zine-stamp zine-stamp-${f.label} mono`}>{m.cap}</span>
-                <span className="zine-num mono">{String(i + 1).padStart(2, '0')}</span>
-              </button>
-            )
-          })}
-          <div className="zine-end" aria-hidden="true" />
-        </div>
-      </div>
-
-      <p className="zine-hint mono" aria-hidden="true">scroll to browse ——→</p>
-
-      {open && (
-        <div className="zine-lb" onClick={() => setOpen(null)}>
-          <figure className="zine-lb-fig" onClick={e => e.stopPropagation()}>
-            <img src={open.src} alt={open.cap} />
-            <figcaption className="mono">{open.cap}</figcaption>
-            <button className="zine-lb-x" onClick={() => setOpen(null)} aria-label="Close">✕</button>
-          </figure>
-        </div>
-      )}
+      {open !== null && <Album start={open} onClose={() => setOpen(null)} />}
     </section>
   )
 }

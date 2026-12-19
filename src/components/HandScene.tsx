@@ -57,7 +57,7 @@ export default function HandScene({ visible, ...rest }: Props) {
   return (
     <Canvas orthographic dpr={[1, 1.5]} frameloop={visible ? 'always' : 'never'} gl={{ alpha: true }}
       resize={{ offsetSize: true }} // ignore the pop-in and squash scaling when measuring
-      style={{ touchAction: 'pan-y' }}>
+      style={{ touchAction: 'none' }}>
       <hemisphereLight args={['#fff6ea', '#6b4a44', 2.2]} />
       <directionalLight position={[1, 2, 2]} intensity={2.4} />
       <directionalLight position={[-2, 1, -1]} intensity={1.6} color="#ff8a66" />
