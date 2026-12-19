@@ -6,8 +6,10 @@ import Modal from './Modal'
 
 const TOTAL = MOMENTS.length
 
-// positions in MOMENTS
-const [PORTRAIT, ACE, EXEC, LEADER, BOOKS, , CAT, TINKER1, TINKER2, PLANTING, HELPER] = MOMENTS.keys()
+// bento slots, found by file so new photos can be added to the album in any order
+const at = (file: string) => MOMENTS.findIndex(m => m.src.endsWith('/' + file))
+const [PORTRAIT, ACE, EXEC, LEADER, BOOKS, CAT, TINKER1, TINKER2, PLANTING, HELPER, MS, AWS, NCC] =
+  ['portrait', 'ace', 'exec', 'leader', 'books', 'cat', 'tinker1', 'tinker2', 'planting', 'helper', 'microsoft', 'aws', 'ncc'].map(n => at(n + '.webp'))
 
 // ─── Album: full screen viewer with previous / next ───────────────────────────
 function Album({ start, onClose }: { start: number; onClose: () => void }) {
@@ -80,8 +82,11 @@ export default function Moments() {
             <p className="mo-mono mo-wide">Real life, not the résumé</p>
           </div>
 
+          <div className="mo-tile mo-leader mo-ms">{shot(MS)}{label(MS)}</div>
+          <div className="mo-tile mo-leader mo-aws">{shot(AWS)}{label(AWS)}</div>
+          {side(NCC, 'Uniform days', 'mo-ncc')}
+
           <div className="mo-tile mo-faces">
-            <p className="mo-mono">Faces & stage</p>
             <div className="mo-pair">{face(PORTRAIT, 'Portrait')}{face(EXEC, 'Stage')}</div>
           </div>
 
@@ -105,11 +110,7 @@ export default function Moments() {
           {side(PLANTING, 'Giving back', 'mo-plant')}
           {side(HELPER, 'Helping out', 'mo-help')}
 
-          <div className="mo-tile mo-cat">
-            <p className="mo-mono mo-wide">Caterpillar</p>
-            {shot(CAT)}
-            <h3>{MOMENTS[CAT].cap}</h3>
-          </div>
+          <div className="mo-tile mo-leader mo-cat">{shot(CAT)}{label(CAT)}</div>
 
           <div className="mo-tile mo-album">
             <p className="mo-mono">All of it</p>

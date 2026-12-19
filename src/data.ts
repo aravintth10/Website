@@ -111,6 +111,9 @@ export const STACK_A = ['Python', 'FastAPI', 'Flask', 'PostgreSQL', 'REST APIs',
 export const STACK_B = ['React', 'TypeScript', 'Next.js', 'Node.js', 'Vite', 'AWS', 'Git', 'Power BI']
 
 export const MOMENTS = [
+  { src: '/img/microsoft.webp', cap: 'Stopped by Microsoft' },
+  { src: '/img/aws.webp', cap: 'One day. Lots to try.' },
+  { src: '/img/ncc.webp', cap: 'In my NCC uniform' },
   { src: '/img/portrait.webp', cap: 'Always the professional one' },
   { src: '/img/ace.webp', cap: 'Recognition on stage' },
   { src: '/img/exec.webp', cap: 'Promotion to Executive Associate' },
@@ -121,7 +124,7 @@ export const MOMENTS = [
   { src: '/img/tinker1.webp', cap: 'Wired in early' },
   { src: '/img/tinker2.webp', cap: 'Keyboard first' },
   { src: '/img/planting.webp', cap: 'Planting day' },
-  { src: '/img/helper.webp', cap: 'Chess with the kids' },
+  { src: '/img/helper.webp', cap: 'Teaching Chess to young generation\n(1500+ elo)' },
 ]
 
 // file: the PDF in public/certificates, with pictures of the same name in public/img/certs
