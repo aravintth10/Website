@@ -1,25 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { gsap } from 'gsap'
-import { WORK, WorkItem, PROFILE } from '../data'
+import { CERTS, WORK, WorkItem, PROFILE } from '../data'
 import { lenis } from '../lib'
 import { IconArrow, IconClose } from '../icons'
 import JobPhotos from './JobPhotos'
+import CertViewer from './CertViewer'
 
 const TABS = [['all', 'All'], ['experience', 'Experience'], ['project', 'Projects'], ['cert', 'Certificates'], ['moment', 'Moments']] as const
+export type Tab = (typeof TABS)[number][0]
 const LABEL: Record<WorkItem['kind'], string> = { experience: 'Experience', project: 'Project', cert: 'Certificate', moment: 'Moment' }
 
-function Card({ it, i, onOpen }: { it: WorkItem; i: number; onOpen: (it: WorkItem) => void }) {
+function Card({ it, i, full, onOpen }: { it: WorkItem; i: number; full: boolean; onOpen: (it: WorkItem) => void }) {
   const big = it.kind === 'experience' || it.kind === 'project'
-  const cls = ['wc', it.kind, it.tint ? 't-' + it.tint : '', big ? 'span2' : ''].join(' ')
+  const cls = ['wc', it.kind, it.tint ? 't-' + it.tint : '', big ? 'span2' : '', full ? 'full' : ''].join(' ')
   return (
     <motion.article
       layout layoutId={'card-' + it.id} className={cls} style={{ borderRadius: 22 }}
       initial={{ opacity: 0, y: 40, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
       transition={{ type: 'spring', stiffness: 260, damping: 26, delay: Math.min(i * 0.04, 0.3) }}
       whileTap={{ scale: 0.97 }}
-      onClick={() => (it.kind === 'cert' ? window.open(it.href, '_blank') : onOpen(it))}
-      role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && (it.kind === 'cert' ? window.open(it.href, '_blank') : onOpen(it))}
+      onClick={() => onOpen(it)}
+      role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onOpen(it)}
     >
       {it.kind === 'moment' ? (
         <>
@@ -31,7 +33,8 @@ function Card({ it, i, onOpen }: { it: WorkItem; i: number; onOpen: (it: WorkIte
           <div className="wc-top mono"><span>{LABEL[it.kind]}{it.kind === 'project' ? ` ${it.meta}` : ''}</span>{it.kind === 'experience' && <span>{it.meta}</span>}</div>
           <h3>{it.title}</h3>
           <p className="wc-sub">{it.sub}</p>
-          {it.tags && <div className="tags">{it.tags.slice(0, 3).map((t) => (<span key={t}>{t}</span>))}</div>}
+          {full && <p className="wc-text">{it.text}</p>}
+          {it.tags && <div className="tags">{(full ? it.tags : it.tags.slice(0, 3)).map((t) => (<span key={t}>{t}</span>))}</div>}
           <span className="wc-go"><IconArrow /></span>
         </>
       )}
@@ -71,9 +74,9 @@ function Sheet({ it, onClose }: { it: WorkItem; onClose: () => void }) {
   )
 }
 
-export default function Work({ onBack }: { onBack: () => void }) {
+export default function Work({ start, onBack }: { start: Tab; onBack: () => void }) {
   const root = useRef<HTMLDivElement>(null)
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>('all')
+  const [tab, setTab] = useState<Tab>(start)
   const [active, setActive] = useState<WorkItem | null>(null)
   const items = useMemo(() => WORK.filter((w) => tab === 'all' || w.kind === tab), [tab])
   const count = (k: string) => (k === 'all' ? WORK.length : WORK.filter((w) => w.kind === k).length)
@@ -115,7 +118,7 @@ export default function Work({ onBack }: { onBack: () => void }) {
 
       <motion.div className="wgrid" layout>
         <AnimatePresence mode="popLayout">
-          {items.map((it, i) => (<Card key={it.id} it={it} i={i} onOpen={setActive} />))}
+          {items.map((it, i) => (<Card key={it.id} it={it} i={i} full={tab === 'project'} onOpen={setActive} />))}
         </AnimatePresence>
       </motion.div>
 
@@ -126,7 +129,8 @@ export default function Work({ onBack }: { onBack: () => void }) {
         <p className="mono dim w-foot">© 2026 Aravintth T</p>
       </section>
 
-      <AnimatePresence>{active && <Sheet key="sheet" it={active} onClose={() => setActive(null)} />}</AnimatePresence>
+      <AnimatePresence>{active && active.kind !== 'cert' && <Sheet key="sheet" it={active} onClose={() => setActive(null)} />}</AnimatePresence>
+      {active?.kind === 'cert' && <CertViewer start={CERTS.findIndex((c) => 'cert-' + c.file === active.id)} onClose={() => setActive(null)} />}
     </div>
   )
 }

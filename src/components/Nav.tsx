@@ -2,16 +2,17 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { PROFILE } from '../data'
 import { goTo } from '../lib'
+import type { Tab } from './Work'
 import { IconSave, IconPhone, IconMail, IconChat, IconIn } from '../icons'
 
 const LINKS = [
-  ['__work', 'My Work'], ['about', 'About'], ['work', 'Experience'], ['projects', 'Projects'],
+  ['__work', 'My Work'], ['about', 'About'], ['work', 'Experience'], ['projects', 'Projects'], ['badges', 'Badges'],
   ['stack', 'Stack'], ['moments', 'Moments'], ['contact', 'Contact'],
 ]
 
-export default function Nav({ ready, onWork }: { ready: boolean; onWork: () => void }) {
+export default function Nav({ ready, onWork }: { ready: boolean; onWork: (tab?: Tab) => void }) {
   const [open, setOpen] = useState(false)
-  const go = (id: string) => { setOpen(false); setTimeout(() => (id === '__work' ? onWork() : goTo(id)), 350) }
+  const go = (id: string) => { setOpen(false); setTimeout(() => (id === '__work' ? onWork() : id === 'projects' ? onWork('project') : goTo(id)), 350) }
 
   return (
     <>

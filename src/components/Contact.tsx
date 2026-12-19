@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { PROFILE } from '../data'
-import { IconNfc, IconSave, IconArrow } from '../icons'
+import { IconSave, IconArrow } from '../icons'
 
 export default function Contact() {
   const root = useRef<HTMLElement>(null)
@@ -20,10 +20,7 @@ export default function Contact() {
         <span className="c-line"><span>good.</span></span>
       </h2>
       <div className="contact-inner">
-        <div className="nfc-hint">
-          <IconNfc />
-          <p><strong>NFC Card</strong>Tap the physical card to open this portfolio instantly.</p>
-        </div>
+        <h3 className="c-connect">Let's connect</h3>
         <div className="c-actions">
           <a className="btn solid big" href={`mailto:${PROFILE.email}`}>{PROFILE.email}<IconArrow /></a>
           <a className="btn ghost big" href="/aravintth.vcf" download><IconSave />Save to contacts</a>
@@ -35,7 +32,7 @@ export default function Contact() {
           </div>
         </div>
       </div>
-      <footer className="foot mono"><span>© 2026 Aravintth T</span><span>Chennai, IN</span></footer>
+      <footer className="foot mono"><span>© 2026 Aravintth T</span><span>Bangalore, India</span></footer>
     </section>
   )
 }

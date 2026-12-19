@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { EXPERIENCE, type Job } from '../data'
-import { IconClose } from '../icons'
+import { IconArrow, IconClose } from '../icons'
 import Modal from './Modal'
 import JobPhotos from './JobPhotos'
 
@@ -24,7 +24,7 @@ function Folder({ job, onClose }: { job: Job; onClose: () => void }) {
   )
 }
 
-export default function Experience() {
+export default function Experience({ onWork }: { onWork: () => void }) {
   const root = useRef<HTMLElement>(null)
   const [open, setOpen] = useState<Job | null>(null)
   useEffect(() => {
@@ -58,6 +58,7 @@ export default function Experience() {
           </article>
         ))}
       </div>
+      <button type="button" className="see-work" onClick={onWork}><span>See all my work</span><IconArrow /></button>
       {open && <Folder job={open} onClose={() => setOpen(null)} />}
     </section>
   )

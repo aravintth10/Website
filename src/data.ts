@@ -124,14 +124,25 @@ export const MOMENTS = [
   { src: '/img/helper.webp', cap: 'Chess with the kids' },
 ]
 
+// file: the PDF in public/certificates, with pictures of the same name in public/img/certs
+// (NAME.webp for full view, NAME-s.webp for the card)
 export const CERTS = [
-  { name: 'AWS Technical Essentials', file: 'AWS_Technical_Essentials.pdf' },
-  { name: 'AWS CLI', file: 'AWS_CLI.pdf' },
-  { name: 'Microsoft Azure AI Fundamentals', file: 'AzurePrepCertificate.pdf' },
-  { name: 'Walmart · Software Engineering', file: 'Walmart_Advance_Software_Engineering.pdf' },
-  { name: 'Blackbird · Software Engineering', file: 'Blackbird_Software_Engineering.pdf' },
-  { name: 'Ansible', file: 'Ansible.pdf' },
-  { name: 'Data Science', file: 'DS.pdf' },
+  { name: 'AWS Technical Essentials', by: 'AWS', when: 'Oct 2026', file: 'AWS_Technical_Essentials' },
+  { name: 'AWS CLI', by: 'AWS', when: 'Oct 2026', file: 'AWS_CLI' },
+  { name: 'Azure AI Fundamentals (AI-900) Prep', by: 'LinkedIn Learning', when: 'Aug 2025', file: 'AzurePrepCertificate' },
+  { name: 'Walmart · Software Engineering', by: 'Forage', when: 'Oct 2026', file: 'Walmart_Advance_Software_Engineering' },
+  { name: 'Blackbird · Software Engineering', by: 'Forage', when: 'Oct 2026', file: 'Blackbird_Software_Engineering' },
+  { name: 'Ansible', by: 'LinkedIn Learning', when: 'Jul 2025', file: 'Ansible' },
+  { name: 'Data Science', by: 'LinkedIn Learning', when: 'Jul 2025', file: 'DS' },
+]
+
+// Credly badge ids (data-share-badge-id in their embed code)
+export const BADGES = [
+  { id: '88e2db13-55a5-4a4a-a3a9-2a1c117c2e4d', name: 'Front-End Web Development', img: '/img/badges/frontend.webp' },
+  { id: '97be16d2-473d-4956-9177-3a453093f2cd', name: 'MongoDB Basics for Students', img: '/img/badges/mongodb.webp' },
+  { id: 'e293a993-9d00-4ca4-a267-daec13821ed1', name: 'AWS Educate Introduction to Cloud 101', img: '/img/badges/aws-cloud.webp' },
+  { id: '85049a50-c9bd-463c-b388-e637e5d78423', name: 'AWS Educate Machine Learning Foundations', img: '/img/badges/aws-ml.webp' },
+  { id: 'd9d38733-02cf-48b6-8743-c17c6a0465b6', name: 'AWS Educate Introduction to Generative AI', img: '/img/badges/aws-genai.webp' },
 ]
 
 export type WorkItem = {
@@ -145,7 +156,6 @@ export type WorkItem = {
   tags?: string[]
   tint?: string
   src?: string
-  href?: string
   photos?: Photo[]
   note?: string
 }
@@ -153,6 +163,6 @@ export type WorkItem = {
 export const WORK: WorkItem[] = [
   ...EXPERIENCE.map((x): WorkItem => ({ id: 'exp-' + x.company, kind: 'experience', title: x.company, sub: x.role, meta: x.when, points: x.folder?.details ?? x.points, photos: x.folder?.photos, note: x.folder?.note, tint: x.tint })),
   ...PROJECTS.map((p): WorkItem => ({ id: 'proj-' + p.no, kind: 'project', title: p.name, sub: p.sub, meta: p.no, text: p.text, tags: p.tags })),
-  ...CERTS.map((c): WorkItem => ({ id: 'cert-' + c.file, kind: 'cert', title: c.name, sub: 'Certificate', href: `/certificates/${c.file}` })),
+  ...CERTS.map((c): WorkItem => ({ id: 'cert-' + c.file, kind: 'cert', title: c.name, sub: 'Certificate' })),
   ...MOMENTS.map((m, i): WorkItem => ({ id: 'mom-' + i, kind: 'moment', title: m.cap, sub: 'Moment', src: m.src })),
 ]
