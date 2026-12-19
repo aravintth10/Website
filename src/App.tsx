@@ -79,7 +79,7 @@ export default function App() {
   return (
     <>
       {!ready && <Intro onDone={done} />}
-      <div className="curtain" ref={curtain}><span>auroie</span></div>
+      <div className="curtain" ref={curtain}><span>auroie<small>means good will</small></span></div>
       {page === 'home' && ready && <div className="scroll-bar" ref={scrollBar} />}
       {page === 'home' && <Nav ready={ready} onWork={() => go('work')} />}
       {page === 'work' ? <Work onBack={() => go('home')} /> : (
