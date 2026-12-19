@@ -5,7 +5,7 @@ export const PROFILE = {
   email: 'aravintththiyagarajan@gmail.com',
   phone: '+918072611599',
   whatsapp: 'https://wa.me/918072611599',
-  linkedin: 'https://www.linkedin.com/in/aravintth',
+  linkedin: 'https://www.linkedin.com/in/aravintth-thiyagarajan-30592b293/',
   github: 'https://github.com/aravintth10',
   site: 'auroie.in',
   about:
