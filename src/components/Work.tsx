@@ -8,7 +8,7 @@ import JobPhotos from './JobPhotos'
 import CertViewer from './CertViewer'
 
 const TABS = [['all', 'All'], ['experience', 'Experience'], ['project', 'Projects'], ['cert', 'Certificates'], ['moment', 'Moments']] as const
-export type Tab = (typeof TABS)[number][0]
+type Tab = (typeof TABS)[number][0]
 const LABEL: Record<WorkItem['kind'], string> = { experience: 'Experience', project: 'Project', cert: 'Certificate', moment: 'Moment' }
 
 function Card({ it, i, full, onOpen }: { it: WorkItem; i: number; full: boolean; onOpen: (it: WorkItem) => void }) {
@@ -74,9 +74,9 @@ function Sheet({ it, onClose }: { it: WorkItem; onClose: () => void }) {
   )
 }
 
-export default function Work({ start, onBack }: { start: Tab; onBack: () => void }) {
+export default function Work({ onBack }: { onBack: () => void }) {
   const root = useRef<HTMLDivElement>(null)
-  const [tab, setTab] = useState<Tab>(start)
+  const [tab, setTab] = useState<Tab>('all')
   const [active, setActive] = useState<WorkItem | null>(null)
   const items = useMemo(() => WORK.filter((w) => tab === 'all' || w.kind === tab), [tab])
   const count = (k: string) => (k === 'all' ? WORK.length : WORK.filter((w) => w.kind === k).length)

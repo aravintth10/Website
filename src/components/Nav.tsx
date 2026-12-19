@@ -1,18 +1,44 @@
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { PROFILE } from '../data'
 import { goTo } from '../lib'
-import type { Tab } from './Work'
-import { IconSave, IconPhone, IconMail, IconChat, IconIn } from '../icons'
+import Modal from './Modal'
+import { IconArrow, IconClose, IconSave, IconPhone, IconMail, IconChat, IconIn } from '../icons'
 
-const LINKS = [
-  ['__work', 'My Work'], ['about', 'About'], ['work', 'Experience'], ['projects', 'Projects'], ['badges', 'Badges'],
-  ['stack', 'Stack'], ['moments', 'Moments'], ['contact', 'Contact'],
-]
+// ─── Glass menu ───────────────────────────────────────────────────────────────
+function Menu({ onClose, onPick }: { onClose: () => void; onPick: (id: string) => void }) {
+  const [out, setOut] = useState(false)
+  // play the exit, close (which lets the page scroll again), then go
+  const leave = (close: () => void, id?: string) => {
+    if (out) return
+    setOut(true)
+    setTimeout(() => { close(); if (id) setTimeout(() => onPick(id), 60) }, 200)
+  }
+  return (
+    <Modal className={'menu' + (out ? ' out' : '')} label="Menu" onClose={onClose}>
+      {close => (
+        <div className="menu-in" data-lenis-prevent>
+          <div className="menu-top">
+            <button type="button" className="menu-back" onClick={() => leave(close)}><span aria-hidden="true">←</span> Back</button>
+            <button type="button" className="menu-x" onClick={() => leave(close)} aria-label="Close menu"><IconClose /></button>
+          </div>
+          <nav className="menu-grid" aria-label="Main">
+            <a className="menu-big" href={PROFILE.linkedin} target="_blank" rel="noreferrer" onClick={() => leave(close)}>Let's <i>connect</i><IconIn /></a>
+            <button type="button" className="menu-wide" onClick={() => leave(close, '__work')}>My work<IconArrow /></button>
+            <button type="button" onClick={() => leave(close, 'moments')}>Moments</button>
+            <button type="button" onClick={() => leave(close, 'badges')}>Badges</button>
+            <button type="button" className="menu-wide" onClick={() => leave(close, 'contact')}>Contact</button>
+          </nav>
+          <a className="menu-mail" href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
+        </div>
+      )}
+    </Modal>
+  )
+}
 
-export default function Nav({ ready, onWork }: { ready: boolean; onWork: (tab?: Tab) => void }) {
+export default function Nav({ ready, onWork }: { ready: boolean; onWork: () => void }) {
   const [open, setOpen] = useState(false)
-  const go = (id: string) => { setOpen(false); setTimeout(() => (id === '__work' ? onWork() : id === 'projects' ? onWork('project') : goTo(id)), 350) }
+  const go = (id: string) => (id === '__work' ? onWork() : goTo(id))
 
   return (
     <>
@@ -21,25 +47,12 @@ export default function Nav({ ready, onWork }: { ready: boolean; onWork: (tab?: 
           <img src="/favicon.png" alt="" width={34} height={34} />
           <span>auroie</span>
         </a>
-        <button className={'burger' + (open ? ' on' : '')} onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>
+        <button className="burger" onClick={() => setOpen(true)} aria-label="Menu" aria-expanded={open}>
           <i /><i />
         </button>
       </motion.header>
 
-      <AnimatePresence>
-        {open && (
-          <motion.nav className="menu" initial={{ clipPath: 'circle(0% at calc(100% - 38px) 38px)' }} animate={{ clipPath: 'circle(150% at calc(100% - 38px) 38px)' }} exit={{ clipPath: 'circle(0% at calc(100% - 38px) 38px)' }} transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}>
-            <ul>
-              {LINKS.map(([id, label], i) => (
-                <motion.li key={id} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25 + i * 0.05 }}>
-                  <button onClick={() => go(id)}><sup className="mono">0{i + 1}</sup>{label}</button>
-                </motion.li>
-              ))}
-            </ul>
-            <p className="mono menu-foot">{PROFILE.email}</p>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+      {open && <Menu onClose={() => setOpen(false)} onPick={go} />}
 
       <motion.div className="dock" initial={{ y: 120, opacity: 0 }} animate={{ y: ready ? 0 : 120, opacity: ready ? 1 : 0 }} transition={{ type: 'spring', stiffness: 150, damping: 18, delay: 0.5 }}>
         <a href="/aravintth.vcf" download aria-label="Save contact" className="dock-main"><IconSave /><span>Save</span></a>

@@ -3,7 +3,7 @@ import { gsap } from 'gsap'
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { PROFILE } from '../data'
 
-export default function Hero({ ready, onWork }: { ready: boolean; onWork: () => void }) {
+export default function Hero({ ready }: { ready: boolean }) {
   const root = useRef<HTMLElement>(null)
 
   // pointer / tilt parallax for the cutout
@@ -67,8 +67,7 @@ export default function Hero({ ready, onWork }: { ready: boolean; onWork: () => 
       <div className="hero-bottom">
         <p className="h-fade lead"> Got an idea? can't sketch it, build it and ship it. You're looking at the right person.</p>
         <div className="h-fade cta-row">
-          <button className="btn solid" onClick={onWork}>See my work</button>
-          <a className="btn ghost" href="/Aravintth_Resume.pdf" target="_blank" rel="noreferrer">Resume</a>
+          <a className="btn solid" href="/Aravintth_Resume.pdf" target="_blank" rel="noreferrer">Resume</a>
         </div>
       </div>
       <div className="scroll-hint mono h-fade">Scroll ↓</div>
