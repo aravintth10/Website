@@ -27,4 +27,3 @@ export function goTo(id: string) {
   if (lenis) lenis.scrollTo(el, { offset: -8, duration: 1.4 })
   else el.scrollIntoView({ behavior: 'smooth' })
 }
-

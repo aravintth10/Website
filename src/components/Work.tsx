@@ -170,7 +170,9 @@ export default function Work({ onBack }: { onBack: () => void }) {
 
       <section className="w-end">
         <h2>Got something<br /><em>in mind?</em></h2>
-        <a className="btn solid big wrap" href={`mailto:${PROFILE.email}`}>Say hello <IconArrow /></a>
+        <a className="btn solid big wrap" href={`https://ig.me/m/${PROFILE.instagram}`} target="_blank" rel="noreferrer"
+          onClick={() => { navigator.clipboard?.writeText('Hi 👋').catch(() => {}) }}>Say hello <IconArrow /></a>
+        <p className="mono dim w-hint">Opens my Instagram DMs · "Hi 👋" is copied, just paste it</p>
         <button className="btn ghost big" onClick={onBack}>Back to home</button>
         <p className="mono dim w-foot">© 2026 Aravintth T</p>
       </section>

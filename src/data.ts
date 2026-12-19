@@ -7,6 +7,7 @@ export const PROFILE = {
   whatsapp: 'https://wa.me/918072611599',
   linkedin: 'https://www.linkedin.com/in/aravintth-thiyagarajan-30592b293/',
   github: 'https://github.com/aravintth10',
+  instagram: 'aruzz.life',
   site: 'auroie.in',
   about:
     'I draw, I build, I tinker, and I like taking something from a rough doodle to a thing that actually works. Code, design, a whole AI?, whatever the idea needs. Currently an Associate Software Developer Intern at Mphasis. ',
