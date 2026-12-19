@@ -1,50 +1,143 @@
-import { useState } from 'react'
-import { AnimatePresence, motion, PanInfo } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { MOMENTS } from '../data'
 
-export default function Moments() {
-  const [i, setI] = useState(0)
-  const [dir, setDir] = useState(1)
-  const n = MOMENTS.length
-  const at = (k: number) => MOMENTS[(i + k) % n]
+const FRAMES: { rot: number; size: 'tall' | 'wide' | 'sq'; label: 'tl' | 'br' | 'bl' | 'tr' }[] = [
+  { rot: -2.4, size: 'tall', label: 'bl' },
+  { rot:  1.8, size: 'sq',   label: 'tr' },
+  { rot: -1.1, size: 'wide', label: 'br' },
+  { rot:  2.6, size: 'tall', label: 'tl' },
+  { rot: -0.8, size: 'sq',   label: 'bl' },
+  { rot:  1.4, size: 'wide', label: 'tr' },
+  { rot: -2.1, size: 'tall', label: 'br' },
+  { rot:  0.9, size: 'sq',   label: 'tl' },
+  { rot: -1.7, size: 'wide', label: 'bl' },
+]
 
-  const next = (d: number) => { setDir(d); setI((v) => (v + 1) % n) }
-  const onEnd = (_: unknown, info: PanInfo) => {
-    if (Math.abs(info.offset.x) > 90 || Math.abs(info.velocity.x) > 500) next(info.offset.x > 0 ? 1 : -1)
-  }
+export default function Moments() {
+  const root   = useRef<HTMLElement>(null)
+  const strip  = useRef<HTMLDivElement>(null)
+  const [open, setOpen]     = useState<null | typeof MOMENTS[0]>(null)
+  const [active, setActive] = useState(0)
+
+  useEffect(() => {
+    const section = root.current
+    const el      = strip.current
+    if (!section || !el) return
+
+    const items = el.querySelectorAll<HTMLElement>('.zine-frame')
+
+    // reset to natural position first so scrollWidth is accurate
+    gsap.set(items, { clearProps: 'all' })
+
+    // measure after a frame so layout is settled
+    const raf = requestAnimationFrame(() => {
+      const vw = window.innerWidth
+      const totalScroll = Math.max(0, el.scrollWidth - vw)
+
+      // drop-in starting state
+      gsap.set(items, {
+        y: -100, opacity: 0,
+        rotation: (i: number) => FRAMES[i % FRAMES.length].rot - 6,
+      })
+
+      const dropIn = gsap.to(items, {
+        y: 0, opacity: 1,
+        rotation: (i: number) => FRAMES[i % FRAMES.length].rot,
+        duration: 0.65,
+        ease: 'power3.out',
+        stagger: 0.08,
+        paused: true,
+      })
+
+      let entered = false
+
+      const pin = ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: () => `+=${totalScroll + vw * 0.3}`,
+        pin: true,
+        pinSpacing: true,
+        anticipatePin: 1,
+        onEnter: () => {
+          if (!entered) { entered = true; dropIn.play() }
+        },
+        onLeaveBack: () => {
+          entered = false
+          dropIn.reverse()
+          setActive(0)
+        },
+        onUpdate: (self) => {
+          const x = -self.progress * totalScroll
+          gsap.set(el, { x })
+          setActive(Math.min(
+            MOMENTS.length - 1,
+            Math.round(self.progress * (MOMENTS.length - 1))
+          ))
+        },
+      })
+
+      const onResize = () => {
+        pin.kill()
+        gsap.set(el, { x: 0 })
+        gsap.set(items, { clearProps: 'all' })
+      }
+      window.addEventListener('resize', onResize, { once: true })
+
+      return () => { pin.kill(); dropIn.kill() }
+    })
+
+    return () => cancelAnimationFrame(raf)
+  }, [])
 
   return (
-    <section className="moments" id="moments">
-      <p className="eyebrow mono">( 05 ) Moments</p>
-      <h2 className="h2">Off the <em>clock</em></h2>
-      <div className="deck">
-        {[2, 1].map((k) => (
-          <div className="card back" key={(i + k) % n} style={{ transform: `translateY(${k * 14}px) scale(${1 - k * 0.05}) rotate(${k % 2 ? 3 : -3}deg)` }}>
-            <img src={at(k).src} alt="" loading="lazy" />
-          </div>
-        ))}
-        <AnimatePresence custom={dir} mode="popLayout">
-          <motion.div
-            key={i} className="card top" drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.9} onDragEnd={onEnd}
-            custom={dir}
-            variants={{
-              enter: { scale: 0.92, y: 20, opacity: 0 },
-              center: { scale: 1, y: 0, opacity: 1, x: 0, rotate: 0 },
-              exit: (d: number) => ({ x: d * 420, rotate: d * 18, opacity: 0, transition: { duration: 0.45 } }),
-            }}
-            initial="enter" animate="center" exit="exit"
-            whileDrag={{ rotate: 4 }}
-          >
-            <img src={at(0).src} alt={at(0).cap} draggable={false} />
-            <span className="cap mono">{at(0).cap}</span>
-          </motion.div>
-        </AnimatePresence>
+    <section className="moments" id="moments" ref={root}>
+      <div className="zine-header">
+        <p className="eyebrow mono">( 05 ) Moments</p>
+        <div className="zine-title-row">
+          <h2 className="h2">Off the <em>clock</em></h2>
+          <span className="zine-counter mono">
+            {String(active + 1).padStart(2, '0')} / {String(MOMENTS.length).padStart(2, '0')}
+          </span>
+        </div>
       </div>
-      <div className="deck-ctl mono">
-        <button onClick={() => next(-1)} aria-label="Previous">←</button>
-        <span>{String(i + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}</span>
-        <button onClick={() => next(1)} aria-label="Next">→</button>
+
+      <div className="zine-viewport">
+        <div className="zine-strip" ref={strip}>
+          {MOMENTS.map((m, i) => {
+            const f = FRAMES[i % FRAMES.length]
+            return (
+              <button
+                key={m.src}
+                className={`zine-frame zine-${f.size}`}
+                style={{ '--rot': `${f.rot}deg` } as React.CSSProperties}
+                onClick={() => setOpen(m)}
+                aria-label={m.cap}
+              >
+                <span className="zine-grain" aria-hidden="true" />
+                <span className="zine-fold"  aria-hidden="true" />
+                <img src={m.src} alt={m.cap} loading="lazy" draggable={false} />
+                <span className={`zine-stamp zine-stamp-${f.label} mono`}>{m.cap}</span>
+                <span className="zine-num mono">{String(i + 1).padStart(2, '0')}</span>
+              </button>
+            )
+          })}
+          <div className="zine-end" aria-hidden="true" />
+        </div>
       </div>
+
+      <p className="zine-hint mono" aria-hidden="true">scroll to browse ——→</p>
+
+      {open && (
+        <div className="zine-lb" onClick={() => setOpen(null)}>
+          <figure className="zine-lb-fig" onClick={e => e.stopPropagation()}>
+            <img src={open.src} alt={open.cap} />
+            <figcaption className="mono">{open.cap}</figcaption>
+            <button className="zine-lb-x" onClick={() => setOpen(null)} aria-label="Close">✕</button>
+          </figure>
+        </div>
+      )}
     </section>
   )
 }

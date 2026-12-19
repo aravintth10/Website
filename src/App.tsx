@@ -14,6 +14,7 @@ import Moments from './components/Moments'
 import Certs from './components/Certs'
 import Contact from './components/Contact'
 import Work from './components/Work'
+import HandBuddy from './components/HandBuddy'
 
 type Page = 'home' | 'work'
 const fromHash = (): Page => (location.hash === '#/work' ? 'work' : 'home')
@@ -94,6 +95,7 @@ export default function App() {
         <Contact />
       </main>
       )}
+      <HandBuddy page={page} />
     </>
   )
 }

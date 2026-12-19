@@ -20,7 +20,7 @@ export default function About() {
     <section className="about" id="about" ref={root}>
       <p className="eyebrow mono">( 01 ) About</p>
       <p className="about-text">
-        {PROFILE.about.split(' ').map((w, i) => (<span className="w" key={i}>{w} </span>))}
+        {PROFILE.about.trim().split(' ').map((w, i) => (<span className="w" key={i}>{w} </span>))}
       </p>
       <div className="about-stat-row">
         <div className="about-stat"><strong>B.Tech <em>AI</em></strong><span>AI & Data Science · SVCE</span></div>
@@ -32,10 +32,7 @@ export default function About() {
           <span key={t} className={t === 'AI/ML' || t === 'FastAPI' ? 'burg' : ''}>{t}</span>
         ))}
       </div>
-      <figure className="about-img">
-        <img src="/img/portrait.webp" alt="Portrait of Aravintth" loading="lazy" width={900} height={900} />
-        <figcaption className="mono">B.Tech AI & Data Science · SVCE · 2023–27</figcaption>
-      </figure>
+
     </section>
   )
 }

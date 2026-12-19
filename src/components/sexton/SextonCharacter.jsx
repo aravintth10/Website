@@ -19,7 +19,7 @@ const q = new THREE.Quaternion();
 const poseGroup = (name) => (SEXTON_CLIPS[name]?.pose ?? 'stand').split('->').pop();
 
 const SextonCharacter = forwardRef(function SextonCharacter(
-  { url = '/models/sexton_web.glb', state = 'Idle', fade = 0.35, after = 'Idle',
+  { url = '/models/sexton/sexton_web_lite.glb', state = 'Idle', fade = 0.35, after = 'Idle',
     moveWithClip = true, pointerLook = true, onClipFinished, ...props }, ref) {
   const { scene, animations } = useGLTF(url);
   const model = useMemo(() => cloneSkinned(scene), [scene]);
@@ -117,4 +117,3 @@ const SextonCharacter = forwardRef(function SextonCharacter(
 });
 
 export default SextonCharacter;
-useGLTF.preload('/models/sexton_web.glb');
