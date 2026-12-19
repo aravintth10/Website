@@ -9,6 +9,7 @@ import About from './components/About'
 import Stats from './components/Stats'
 import Experience from './components/Experience'
 import Badges from './components/Badges'
+import Facts from './components/Facts'
 import Stack from './components/Stack'
 import Moments from './components/Moments'
 import Certs from './components/Certs'
@@ -88,6 +89,7 @@ export default function App() {
         <About />
         <Stats />
         <Experience onWork={() => go('work')} />
+        <Facts />
         <Badges />
         <Stack />
         <Moments />

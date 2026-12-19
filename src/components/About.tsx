@@ -11,8 +11,6 @@ export default function About() {
         scrollTrigger: { trigger: '.about-text', start: 'top 80%', end: 'bottom 40%', scrub: true },
       })
       gsap.from('.about-img', { clipPath: 'inset(100% 0 0 0)', duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.about-img', start: 'top 85%' } })
-      gsap.from('.about-stat', { y: 30, opacity: 0, stagger: 0.1, duration: 0.8, ease: 'expo.out', scrollTrigger: { trigger: '.about-stat-row', start: 'top 88%' } })
-      gsap.from('.about-tags span', { y: 16, opacity: 0, stagger: 0.06, duration: 0.6, ease: 'expo.out', scrollTrigger: { trigger: '.about-tags', start: 'top 90%' } })
     }, root)
     return () => ctx.revert()
   }, [])
@@ -22,17 +20,6 @@ export default function About() {
       <p className="about-text">
         {PROFILE.about.trim().split(' ').map((w, i) => (<span className="w" key={i}>{w} </span>))}
       </p>
-      <div className="about-stat-row">
-        <div className="about-stat"><strong>B.Tech <em>AI</em></strong><span>AI & Data Science · SVCE</span></div>
-        <div className="about-stat"><strong>20<em>27</em></strong><span>Graduating</span></div>
-        <div className="about-stat"><strong>3<em>+</em></strong><span>Internships</span></div>
-      </div>
-      <div className="about-tags">
-        {['Python','FastAPI','PostgreSQL','React','Docker','AWS','AI/ML','REST APIs'].map(t => (
-          <span key={t} className={t === 'AI/ML' || t === 'FastAPI' ? 'burg' : ''}>{t}</span>
-        ))}
-      </div>
-
     </section>
   )
 }
